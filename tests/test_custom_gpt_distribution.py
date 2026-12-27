@@ -1,4 +1,4 @@
-"""Retired Custom GPT must not be emitted by the five-runtime distribution."""
+"""Retired Custom GPT must not be emitted by the six-runtime distribution."""
 from pathlib import Path
 import yaml
 
@@ -11,10 +11,10 @@ def test_custom_gpt_is_explicitly_disabled():
     assert "custom-gpt" not in cfg["build_system"]["targets"]
     assert "custom-gpt" not in cfg["build_system"]["runtime_targets"]
 
-def test_five_peer_targets_are_configured():
+def test_six_peer_targets_are_configured():
     cfg = yaml.safe_load((ROOT / "gpt-project.yaml").read_text(encoding="utf-8"))
     assert set(cfg["build_system"]["runtime_targets"]) == {
-        "chat", "plugin", "claude_project", "claude_skills", "opencode"
+        "chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"
     }
     assert cfg["instructions"]["mode"] == "modular_skills"
     assert (ROOT / cfg["instructions"]["core"]).is_file()

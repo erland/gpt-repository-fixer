@@ -22,7 +22,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
 
       - name: Install validation dependencies
         run: python -m pip install --upgrade pyyaml jsonschema pytest
@@ -48,11 +47,11 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 \
-            --output /tmp/gpt-byggaren-engine-1.6.33.zip \
-            https://github.com/erland/gpt-byggaren/releases/download/v1.6.33/gpt-byggaren-engine-1.6.33.zip
+            --output /tmp/gpt-byggaren-engine-1.7.1.zip \
+            https://github.com/erland/gpt-byggaren/releases/download/v1.7.1/gpt-byggaren-engine-1.7.1.zip
           python - <<'PY'
           import pathlib, zipfile
-          path = pathlib.Path('/tmp/gpt-byggaren-engine-1.6.33.zip')
+          path = pathlib.Path('/tmp/gpt-byggaren-engine-1.7.1.zip')
           with zipfile.ZipFile(path) as archive:
               for item in archive.infolist():
                   parts = pathlib.PurePosixPath(item.filename)
@@ -70,22 +69,22 @@ jobs:
         run: >-
           python /tmp/gpt-builder-engine/scripts/install_distribution_engine.py
           --source /tmp/gpt-builder-engine
-          --project-root "$GITHUB_WORKSPACE"
+          --project-root "$GITHUB_WORKSPACE" --require-current-targets
 
       - name: Run canonical lint and final source hygiene
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/lint_gpt_project.py --project-root .
+          python /tmp/gpt-builder-engine/scripts/lint_gpt_project.py --project-root .
           python scripts/project_hygiene.py --project-root . --mode final
 
-      - name: Build five release runtime distributions
+      - name: Build six release runtime distributions
         run: >-
           python scripts/build_distributions.py
           --project-root .
           --version '${{ steps.version.outputs.version }}'
 
-      - name: Validate five release distributions
+      - name: Validate six release distributions
         run: python scripts/validate_distributions.py --project-root .
 
       - name: Verify standalone Repository Fixer Engine

@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
 
       - name: Install validation dependencies
         run: python -m pip install --upgrade pyyaml jsonschema pytest
@@ -31,7 +30,7 @@ jobs:
           python -m pytest -q -p no:cacheprovider
 
   canonical-engine-preflight:
-    name: GPT Byggaren 1.6.33 original engine self-test
+    name: GPT Byggaren 1.7.1 original engine self-test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,11 +51,11 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 \
-            --output /tmp/gpt-byggaren-engine-1.6.33.zip \
-            https://github.com/erland/gpt-byggaren/releases/download/v1.6.33/gpt-byggaren-engine-1.6.33.zip
+            --output /tmp/gpt-byggaren-engine-1.7.1.zip \
+            https://github.com/erland/gpt-byggaren/releases/download/v1.7.1/gpt-byggaren-engine-1.7.1.zip
           python - <<'PY'
           import pathlib, zipfile
-          path = pathlib.Path('/tmp/gpt-byggaren-engine-1.6.33.zip')
+          path = pathlib.Path('/tmp/gpt-byggaren-engine-1.7.1.zip')
           with zipfile.ZipFile(path) as archive:
               for item in archive.infolist():
                   parts = pathlib.PurePosixPath(item.filename)
@@ -85,7 +84,7 @@ jobs:
           print(json.dumps(report, ensure_ascii=False, indent=2))
           PY
 
-      - name: Probe original installer and five-runtime build in isolated migration copy
+      - name: Probe original installer and six-runtime build in isolated migration copy
         run: >-
           python scripts/preview_canonical_migration.py
           --project-root /tmp/repository-fixer-migration-preview
@@ -101,7 +100,7 @@ jobs:
           python scripts/verify_packaged_report_templates.py
           --project-root /tmp/repository-fixer-migration-preview
 
-      - name: Validate policy parity across five canonical archives
+      - name: Validate policy parity across six canonical archives
         run: >-
           python scripts/validate_canonical_parity_preview.py
           --project-root /tmp/repository-fixer-migration-preview
@@ -131,7 +130,7 @@ jobs:
           python scripts/verify_canonical_chat_resume.py
           --project-root /tmp/repository-fixer-migration-preview
 
-      - name: Verify five-runtime canonical instruction sections
+      - name: Verify six-runtime canonical instruction sections
         run: >-
           python scripts/verify_canonical_instruction_sections.py
           --project-root /tmp/repository-fixer-migration-preview
@@ -140,16 +139,16 @@ jobs:
         run: >-
           python /tmp/gpt-builder-engine/scripts/install_distribution_engine.py
           --source /tmp/gpt-builder-engine
-          --project-root "$GITHUB_WORKSPACE"
+          --project-root "$GITHUB_WORKSPACE" --require-current-targets
 
       - name: Run canonical lint and final source hygiene
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/lint_gpt_project.py --project-root .
+          python /tmp/gpt-builder-engine/scripts/lint_gpt_project.py --project-root .
           python scripts/project_hygiene.py --project-root . --mode final
 
-      - name: Build and validate five active runtime targets
+      - name: Build and validate six active runtime targets
         shell: bash
         run: |
           set -euo pipefail
@@ -189,7 +188,7 @@ jobs:
       - name: Upload canonical active distributions
         uses: actions/upload-artifact@v4
         with:
-          name: repository-fixer-active-five-distributions
+          name: repository-fixer-active-six-distributions
           path: |
             dist/*.zip
             dist/SHA256SUMS.txt

@@ -1,4 +1,4 @@
-"""Blocking delivery gate: five runtimes, project ZIP, and optional Engine ZIP."""
+"""Blocking delivery gate: six runtimes, project ZIP, and optional Engine ZIP."""
 import argparse
 import hashlib
 import json
@@ -13,7 +13,7 @@ def verify(root: Path, version: str) -> None:
     project = cfg["project"]["id"]
     expected = {f"{project}-project-{version}.zip"}
     targets = cfg["build_system"]["runtime_targets"]
-    enabled = ("chat", "plugin", "claude_project", "claude_skills", "opencode")
+    enabled = ("chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode")
     assert set(targets) == set(enabled), f"Unexpected configured targets: {set(targets)}"
     for key in enabled:
         expected.add(targets[key]["filename_pattern"].replace("<project-id>", project).replace("<version>", version))

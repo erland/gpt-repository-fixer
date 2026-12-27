@@ -38,7 +38,7 @@ def make_fixture(tmp_path):
         z.writestr("skills/repository-analysis/scripts/finding_model.py", "def validate(): return True\n")
     (tmp_path / "MIGRATION-BUILD-REPORT.json").write_text(json.dumps({
         "distributions": [{"target": "plugin", "archive": "plugin.zip"},
-                          {"target": "claude_skills", "archive": "plugin.zip"}]
+                          {"target": "claude_skills", "archive": "plugin.zip"}, {"target": "claude_plugin", "archive": "plugin.zip"}]
     }), encoding="utf-8")
     return archive
 

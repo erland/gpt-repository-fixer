@@ -17,15 +17,16 @@ V1 fokuserar på README och övrig Markdown-dokumentation, LICENSE, repository h
 
 ## Distributioner
 
-Projektets aktiva byggkedja använder **GPT Byggaren Engine 1.6.33** och fem jämställda distributionsmål:
+Projektets aktiva byggkedja använder **GPT Byggaren Engine 1.7.1** och sex jämställda distributionsmål:
 
 - Chat ZIP
 - OpenAI Plugin – Skills-first, med beroende av hostens skrivbara/persistenta workspace och kompatibel exekvering
 - Claude Projects – instruktioner och Knowledge, reducerad lokal verktygsexekvering
 - Claude Skills – paketerade Skills och tillhörande resurser
+- Claude Plugin – tre domän-Skills plus automatiskt genererad `start`-router
 - OpenCode – workspace-baserad distribution
 
-Historisk Custom GPT är inaktiverad och inte en sjätte runtime. `canonical/core.md` samt tre separata Skills är aktiva källor. Version 1.0.0 betecknar domänreleasen, inte byggmotorns version. Migrations-PR #7 är ännu inte mergad eller releasad.
+Historisk Custom GPT är inaktiverad och inte en sjunde runtime. `canonical/core.md` samt tre separata Skills är aktiva källor. Senaste registrerade release är 1.4.1; migrationskandidaten är 1.5.0. Byggmotorns version är separat.
 
 ## Profil
 

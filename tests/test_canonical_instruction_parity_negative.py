@@ -18,6 +18,7 @@ TARGETS = {
     "plugin": "skills/repository-analysis/SKILL.md",
     "claude_project": "project/instructions.md",
     "claude_skills": "skills/repository-analysis/SKILL.md",
+    "claude_plugin": "skills/repository-analysis/SKILL.md",
     "opencode": "AGENTS.md",
 }
 CORE = ("# Canonical instructions\n\n## Safety\n"
@@ -52,7 +53,7 @@ def replace_entry(archive_path: Path, filename: str, content: str):
             archive.writestr(name, data)
 
 
-def test_all_five_intact_instruction_projections_pass(tmp_path):
+def test_all_six_intact_instruction_projections_pass(tmp_path):
     make_fixture(tmp_path)
     report = parity.verify(tmp_path)
     assert report["status"] == "pass", report

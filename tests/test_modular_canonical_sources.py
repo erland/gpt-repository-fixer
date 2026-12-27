@@ -49,7 +49,7 @@ def test_every_original_behavior_block_is_preserved_in_modular_sources():
     assert a in core and c in core and b in verification
 
 
-def test_modular_skills_are_active_with_five_runtimes():
+def test_modular_skills_are_active_with_six_runtimes():
     import yaml
     cfg = yaml.safe_load((ROOT / "gpt-project.yaml").read_text(encoding="utf-8"))
     assert cfg["instructions"]["mode"] == "modular_skills"
@@ -57,10 +57,10 @@ def test_modular_skills_are_active_with_five_runtimes():
     assert cfg["instructions"]["canonical"] == "canonical/core.md"
     assert cfg["runtime"]["custom_gpt"]["enabled"] is False
     assert set(cfg["build_system"]["targets"]) == {
-        "project", "chat", "plugin", "claude_project", "claude_skills", "opencode"
+        "project", "chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"
     }
     assert set(cfg["runtime_parity"]["registered_runtimes"]) == {
-        "chatgpt_chat", "openai_plugin", "claude_project", "claude_skills", "opencode"
+        "chatgpt_chat", "openai_plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"
     }
     assert {skill["id"] for skill in cfg["skills"]["definitions"]} == {
         "repository-analysis", "repository-remediation", "repository-verification"

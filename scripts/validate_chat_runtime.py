@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -34,6 +35,18 @@ def _write_sample_repo(root: Path) -> None:
 
 
 def validate_runtime(runtime_root: Path) -> list[str]:
+    if (runtime_root / 'assistant/skills').is_dir() and not (runtime_root / 'scripts/lib/e2e_analysis.py').is_file():
+        with tempfile.TemporaryDirectory(prefix='chat-modular-') as tmp:
+            target = Path(tmp) / 'runtime'
+            shutil.copytree(runtime_root, target)
+            lib = target / 'scripts/lib'
+            lib.mkdir(parents=True, exist_ok=True)
+            for source in sorted((target / 'assistant/skills').glob('*/scripts/*.py')):
+                dest = lib / source.name
+                if dest.exists() and dest.read_bytes() != source.read_bytes():
+                    return [f'Conflicting modular script: {source.name}']
+                dest.write_bytes(source.read_bytes())
+            return validate_runtime(target)
     errors: list[str] = []
     required = [
         'START-HERE.md', 'VERSION', 'MANIFEST.json', 'assistant/instructions.md',

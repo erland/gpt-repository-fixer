@@ -1,4 +1,4 @@
-"""Verify every canonical core section survives all five generated runtime projections."""
+"""Verify every canonical core section survives all six generated runtime projections."""
 import argparse
 import json
 import re
@@ -24,7 +24,7 @@ def verify(root: Path) -> dict:
     archives = {item["target"]: root / "dist" / item["archive"] for item in build["distributions"]}
     issues = []
     counts = {}
-    for target in ("chat", "plugin", "claude_project", "claude_skills", "opencode"):
+    for target in ("chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"):
         with zipfile.ZipFile(archives[target]) as zf:
             names = set(zf.namelist())
             if target in PROJECTIONS:

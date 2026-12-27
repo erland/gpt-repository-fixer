@@ -215,7 +215,7 @@ def main():
     cfg = json.loads((root / "MIGRATION-BUILD-REPORT.json").read_text())
     by_target = {item["target"]: item for item in cfg.get("distributions", [])}
     results = []
-    for target in ("plugin", "claude_skills"):
+    for target in ("plugin", "claude_skills", "claude_plugin"):
         assert target in by_target
         archive = root / "dist" / by_target[target]["archive"]
         results.append(check_archive(archive))
