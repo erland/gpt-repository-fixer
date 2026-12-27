@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an isolated five-runtime migration candidate; never alter the source repository."""
+"""Generate an isolated six-runtime migration candidate; never alter the source repository."""
 from __future__ import annotations
 
 import argparse
@@ -21,56 +21,10 @@ def main() -> int:
     root, engine = args.project_root.resolve(), args.engine_root.resolve()
     cfg_path = root / "gpt-project.yaml"
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    cfg["instructions"]["mode"] = "modular_skills"
-    cfg["instructions"]["core"] = "canonical/core.md"
-    cfg["instructions"]["canonical"] = "canonical/core.md"
-    cfg["runtime"]["custom_gpt"]["enabled"] = False
-    cfg["runtime"]["claude"]["enabled"] = True
-    cfg["runtime"]["claude"]["mode"] = "claude_project"
-    cfg["runtime"]["claude"]["project"] = {
-        "instructions": "project/instructions.md",
-        "knowledge": "project/knowledge",
-        "runtime_contract": "project/runtime-contract.json",
-    }
-    cfg["runtime"]["plugin"].setdefault("templates", {})["readme"] = "templates/README.plugin.md.tpl"
-    cfg["runtime"]["plugin"]["layout"] = {
-        "manifest_file": "plugin.json",
-        "skills": "skills",
-        "references": "references",
-        "assets": "assets",
-        "scripts": "scripts",
-    }
-    cfg["runtime"]["plugin"].setdefault("validation", {}).update({
-        "require_manifest": True,
-        "require_skill": True,
-        "require_skill_frontmatter": True,
-    })
-    cfg["runtime"]["claude"].setdefault("templates", {})["readme"] = "templates/README.claude.md.tpl"
-    cfg["build"]["build_custom_gpt_zip"] = False
-    cfg["build"]["build_claude_zip"] = True
-    cfg["build"]["build_claude_skills_zip"] = True
-    cfg["build_system"]["targets"] = ["project", "chat", "plugin", "claude_project", "claude_skills", "opencode"]
-    targets = cfg["build_system"]["runtime_targets"]
-    targets.pop("custom-gpt", None)
-    targets["claude_project"] = {
-        "runtime_id": "claude_project", "runtime_key": "claude",
-        "builder": "claude", "artifact_type": "claude_project_zip",
-        "filename_pattern": "<project-id>-claude-project-v<version>.zip",
-    }
-    targets["claude_skills"] = {
-        "runtime_id": "claude_skills", "runtime_key": "claude",
-        "builder": "claude_skills", "artifact_type": "claude_skills_zip",
-        "filename_pattern": "<project-id>-claude-skills-v<version>.zip",
-    }
-    cfg["runtime_parity"]["registered_runtimes"] = [
-        "chatgpt_chat", "openai_plugin", "claude_project", "claude_skills", "opencode"
-    ]
-    cfg_path.write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
-
-    report = {"source_unchanged": True, "target": "canonical_1.6.33", "checks": []}
+    report = {"source_unchanged": True, "target": "canonical_1.7.1", "checks": []}
     commands = [
         ("install", [sys.executable, str(engine / "scripts/install_distribution_engine.py"),
-                     "--source", str(engine), "--project-root", str(root)]),
+                     "--source", str(engine), "--project-root", str(root), "--require-current-targets"]),
         ("build", [sys.executable, str(root / "scripts/build_distributions.py"),
                    "--project-root", str(root), "--version", "0.0.0-migration"]),
         ("validate", [sys.executable, str(root / "scripts/validate_distributions.py"),
@@ -93,7 +47,7 @@ def main() -> int:
         distribution_checks = []
         dist = root / "dist"
         version = "0.0.0-migration"
-        expected = {"chat", "plugin", "claude_project", "claude_skills", "opencode"}
+        expected = {"chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"}
         for name in sorted(expected):
             target = cfg["build_system"]["runtime_targets"][name]
             filename = (target["filename_pattern"]
@@ -106,7 +60,7 @@ def main() -> int:
                     entries = set(zf.namelist())
                     check["archive_integrity"] = zf.testzip() is None
                     check["entry_count"] = len(entries)
-                    if name in {"plugin", "claude_skills"}:
+                    if name in {"plugin", "claude_skills", "claude_plugin"}:
                         checks = {}
                         for skill in cfg["skills"]["definitions"]:
                             sid = skill["id"]

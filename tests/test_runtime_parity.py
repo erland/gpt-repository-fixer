@@ -4,9 +4,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def test_runtime_registry_has_exactly_five_active_runtimes():
+def test_runtime_registry_has_exactly_six_active_runtimes():
     cfg = yaml.safe_load((ROOT / "gpt-project.yaml").read_text(encoding="utf-8"))
-    expected = {"chatgpt_chat", "openai_plugin", "claude_project", "claude_skills", "opencode"}
+    expected = {"chatgpt_chat", "openai_plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"}
     actual = {v["runtime_id"] for v in cfg["build_system"]["runtime_targets"].values()}
     assert actual == expected
     assert set(cfg["runtime_parity"]["registered_runtimes"]) == expected

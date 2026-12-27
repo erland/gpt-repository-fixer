@@ -13,11 +13,11 @@ def test_ci_runs_full_local_validation_chain_and_builds_all_targets():
     text = _text('ci.yml')
     required = [
         'python -m pytest -q',
-        'gpt-byggaren-engine-1.6.33.zip',
+        'gpt-byggaren-engine-1.7.1.zip',
         'scripts/install_distribution_engine.py',
         'scripts/build_distributions.py',
         'scripts/validate_distributions.py',
-        'repository-fixer-active-five-distributions',
+        'repository-fixer-active-six-distributions',
     ]
     for marker in required:
         assert marker in text
@@ -36,7 +36,7 @@ def test_release_uses_release_tag_as_version_and_builds_all_targets():
     text = _text('release.yml')
     assert 'github.event.release.tag_name' in text
     assert 'VERSION="${TAG#v}"' in text
-    assert 'gpt-byggaren-engine-1.6.33.zip' in text
+    assert 'gpt-byggaren-engine-1.7.1.zip' in text
     assert 'scripts/install_distribution_engine.py' in text
     assert '--targets project,chat,custom-gpt' not in text
     assert "--version '${{ steps.version.outputs.version }}'" in text

@@ -3,9 +3,8 @@ project:
   id: repository-fixer
   name: Repository Fixer
   language: sv
-  description: >-
-    Analyserar ett källkodsrepository som ZIP eller GitHub-repository, producerar
-    en evidensbaserad hälsorapport och en stegvis åtgärdsplan och kan därefter
+  description: Analyserar ett källkodsrepository som ZIP eller GitHub-repository,
+    producerar en evidensbaserad hälsorapport och en stegvis åtgärdsplan och kan därefter
     hjälpa användaren genomföra godkända korrigeringar kontrollerat.
 analysis:
   profile: zip_first_advanced
@@ -13,26 +12,41 @@ analysis:
   runtime:
     strategy: peer_candidates
     candidates:
-      - runtime_id: chatgpt_chat
-        suitability: ready
-        activate_by_default: true
-        reason: Fullt stöd för filarbete, ZIP-flöde och portabel state.
-      - runtime_id: chatgpt_custom
-        suitability: reduced
-        activate_by_default: true
-        reason: Kärnanalys och ZIP-arbete stöds, medan GitHub-skrivning kräver extern integration.
-      - runtime_id: claude_project
-        suitability: reduced
-        activate_by_default: false
-        reason: Lokala deterministiska verktyg och verifieringsscripts kan inte bäddas in i Claude Projects.
-      - runtime_id: opencode
-        suitability: ready
-        activate_by_default: true
-        reason: Workspace-, fil- och lokal verktygsexekvering passar Repository Fixers stateful-flöde.
-      - runtime_id: openai_plugin
-        suitability: equivalent_runtime_dependent
-        activate_by_default: true
-        reason: Skills-first runtime kan bära hela repository-workflow, portabel state och runtimebibliotek när hosten erbjuder writable workspace, persistent filesystem och code execution.
+    - runtime_id: chatgpt_chat
+      suitability: ready
+      activate_by_default: true
+      reason: Fullt stöd för filarbete, ZIP-flöde och portabel state.
+    - runtime_id: chatgpt_custom
+      suitability: reduced
+      activate_by_default: false
+      reason: Kärnanalys och ZIP-arbete stöds, medan GitHub-skrivning kräver extern
+        integration.
+    - runtime_id: claude_project
+      suitability: reduced
+      activate_by_default: true
+      reason: Lokala deterministiska verktyg och verifieringsscripts kan inte bäddas
+        in i Claude Projects.
+    - runtime_id: opencode
+      suitability: ready
+      activate_by_default: true
+      reason: Workspace-, fil- och lokal verktygsexekvering passar Repository Fixers
+        stateful-flöde.
+    - runtime_id: openai_plugin
+      suitability: equivalent_runtime_dependent
+      activate_by_default: true
+      reason: Skills-first runtime kan bära hela repository-workflow, portabel state
+        och runtimebibliotek när hosten erbjuder writable workspace, persistent filesystem
+        och code execution.
+    - runtime_id: claude_skills
+      suitability: reduced
+      activate_by_default: true
+      reason: Paketering verifieras deterministiskt; skrivbart/persistent workspace
+        och kompatibel Python krävs för full funktion. Hostparitet ej verifierad.
+    - runtime_id: claude_plugin
+      suitability: reduced
+      activate_by_default: true
+      reason: Paketering verifieras deterministiskt; skrivbart/persistent workspace
+        och kompatibel Python krävs för full funktion. Hostparitet ej verifierad.
 model_robustness:
   level: stateful
   design_target: simpler_and_stronger_llms
@@ -48,86 +62,89 @@ instructions:
 skills:
   resource_policy: explicit
   definitions:
-    - id: repository-analysis
-      name: Repository Analysis
-      description: Evidensbaserad inventering och komplett analys av repositoryn.
-      source: canonical/skills/repository-analysis/behavior.md
-      assets:
-        - templates/repository-analysis.md.tpl
-      references:
-        - knowledge/repository-inventory.md
-        - knowledge/analysis-completeness.md
-        - knowledge/finding-model.md
-        - knowledge/readme-analysis.md
-        - knowledge/markdown-documentation-analysis.md
-        - knowledge/license-analysis.md
-        - knowledge/repository-hygiene.md
-        - knowledge/build-test-analysis.md
-        - knowledge/github-actions-analysis.md
-        - knowledge/analysis-report.md
-        - knowledge/github-read-workflow.md
-        - knowledge/zip-workflow.md
-      scripts:
-        - scripts/lib/repository_inventory.py
-        - scripts/lib/readme_analysis.py
-        - scripts/lib/markdown_analysis.py
-        - scripts/lib/license_analysis.py
-        - scripts/lib/hygiene_analysis.py
-        - scripts/lib/build_test_analysis.py
-        - scripts/lib/github_actions_analysis.py
-        - scripts/lib/finding_model.py
-        - scripts/lib/analysis_report.py
-        - scripts/lib/github_read_workflow.py
-        - scripts/lib/zip_workflow.py
-    - id: repository-remediation
-      name: Repository Remediation
-      description: Fullständig åtgärdsplan och kontrollerad ZIP-/GitHub-ändring.
-      source: canonical/skills/repository-remediation/behavior.md
-      assets:
-        - templates/repository-fix-plan.md.tpl
-      references:
-        - knowledge/fix-plan.md
-        - knowledge/interactive-step-control.md
-        - knowledge/github-write-workflow.md
-        - knowledge/zip-workflow.md
-        - knowledge/step-verification.md
-      scripts:
-        - scripts/lib/fix_plan.py
-        - scripts/lib/step_control.py
-        - scripts/lib/github_write_workflow.py
-        - scripts/lib/zip_workflow.py
-        - scripts/lib/step_verification.py
-    - id: repository-verification
-      name: Repository Verification
-      description: Stegverifiering, nyanalys och slutrapport.
-      source: canonical/skills/repository-verification/behavior.md
-      assets:
-        - templates/repository-final-report.md.tpl
-      references:
-        - knowledge/step-verification.md
-        - knowledge/final-verification.md
-        - knowledge/analysis-completeness.md
-        - knowledge/analysis-report.md
-      scripts:
-        - scripts/lib/step_verification.py
-        - scripts/lib/final_report.py
-        - scripts/lib/e2e_analysis.py
-        - scripts/lib/analysis_report.py
-        - scripts/lib/repository_inventory.py
-        - scripts/lib/finding_model.py
+  - id: repository-analysis
+    name: Repository Analysis
+    description: Evidensbaserad inventering och komplett analys av repositoryn.
+    source: canonical/skills/repository-analysis/behavior.md
+    assets:
+    - templates/repository-analysis.md.tpl
+    references:
+    - knowledge/repository-inventory.md
+    - knowledge/analysis-completeness.md
+    - knowledge/finding-model.md
+    - knowledge/readme-analysis.md
+    - knowledge/markdown-documentation-analysis.md
+    - knowledge/license-analysis.md
+    - knowledge/repository-hygiene.md
+    - knowledge/build-test-analysis.md
+    - knowledge/github-actions-analysis.md
+    - knowledge/analysis-report.md
+    - knowledge/github-read-workflow.md
+    - knowledge/zip-workflow.md
+    scripts:
+    - scripts/lib/repository_inventory.py
+    - scripts/lib/readme_analysis.py
+    - scripts/lib/markdown_analysis.py
+    - scripts/lib/license_analysis.py
+    - scripts/lib/hygiene_analysis.py
+    - scripts/lib/build_test_analysis.py
+    - scripts/lib/github_actions_analysis.py
+    - scripts/lib/finding_model.py
+    - scripts/lib/analysis_report.py
+    - scripts/lib/github_read_workflow.py
+    - scripts/lib/zip_workflow.py
+  - id: repository-remediation
+    name: Repository Remediation
+    description: Fullständig åtgärdsplan och kontrollerad ZIP-/GitHub-ändring.
+    source: canonical/skills/repository-remediation/behavior.md
+    assets:
+    - templates/repository-fix-plan.md.tpl
+    references:
+    - knowledge/fix-plan.md
+    - knowledge/interactive-step-control.md
+    - knowledge/github-write-workflow.md
+    - knowledge/zip-workflow.md
+    - knowledge/step-verification.md
+    scripts:
+    - scripts/lib/fix_plan.py
+    - scripts/lib/step_control.py
+    - scripts/lib/github_write_workflow.py
+    - scripts/lib/zip_workflow.py
+    - scripts/lib/step_verification.py
+  - id: repository-verification
+    name: Repository Verification
+    description: Stegverifiering, nyanalys och slutrapport.
+    source: canonical/skills/repository-verification/behavior.md
+    assets:
+    - templates/repository-final-report.md.tpl
+    references:
+    - knowledge/step-verification.md
+    - knowledge/final-verification.md
+    - knowledge/analysis-completeness.md
+    - knowledge/analysis-report.md
+    scripts:
+    - scripts/lib/step_verification.py
+    - scripts/lib/final_report.py
+    - scripts/lib/e2e_analysis.py
+    - scripts/lib/analysis_report.py
+    - scripts/lib/repository_inventory.py
+    - scripts/lib/finding_model.py
   core_contract:
     enabled: true
     required_markers:
-      - "Analys före ändring"
-      - "Evidens före antaganden"
-      - "Minimum necessary change"
-      - "Mänskligt beslut när det behövs"
-      - "Verifiera efter ändring"
-      - "Operativ kärna"
-      - "Auktoritativ status"
+    - Analys före ändring
+    - Evidens före antaganden
+    - Minimum necessary change
+    - Mänskligt beslut när det behövs
+    - Verifiera efter ändring
+    - Operativ kärna
+    - Auktoritativ status
     required_runtime_dependencies: []
     max_required_file_hops: 1
     knowledge_may_not_be_required_for_core_behavior: true
+  contract_version: 1
+  schema: schemas/skill-contract.schema.json
+  mode: explicit
 structure:
   runtime_policy:
     path: src/runtime-policy
@@ -215,6 +232,12 @@ runtime:
       github_write: optional_external_capability
       archive_output: host_capability_dependent
       mcp_required_for_script_resources: false
+  claude_plugin:
+    enabled: true
+    role: peer_distribution
+    mode: claude_plugin
+    templates:
+      readme: templates/README.claude-plugin.md.tpl
 capabilities:
   contract_version: 1
   schema: schemas/capability-contract.schema.json
@@ -236,7 +259,6 @@ capabilities:
       level: required
     external_tools:
       level: optional
-
 artifacts:
   contract_version: 1
   schema: schemas/artifact-contract.schema.json
@@ -279,7 +301,6 @@ artifacts:
       requirement: required
       persistence: persistent
       multiplicity: many
-
 workspace_state:
   contract_version: 1
   schema: schemas/workspace-state-contract.schema.json
@@ -299,70 +320,75 @@ workspace_state:
   runtime_preferences:
     chat: conversation_or_file
     agent: workspace_file
-
 tools:
   contract_version: 1
   schema: schemas/tool-contract.schema.json
   tools: []
-
 workflow:
   mode: explicit_state_machine
   policy: src/runtime-policy/operational-execution-policy.md
   current_state_source: project-status.yaml
   execution_rule: one_state_or_bounded_goal_per_step
   operational_core:
-    - read_project_contract
-    - read_project_status
-    - select_one_state_or_bounded_goal
-    - load_only_relevant_policy
-    - execute_change
-    - validate_deterministically
-    - correct_before_completion_on_failure
-    - update_structured_status_after_pass
-    - rebuild_project_zip_when_required
-    - recommend_next_step_from_actual_state
+  - read_project_contract
+  - read_project_status
+  - select_one_state_or_bounded_goal
+  - load_only_relevant_policy
+  - execute_change
+  - validate_deterministically
+  - correct_before_completion_on_failure
+  - update_structured_status_after_pass
+  - rebuild_project_zip_when_required
+  - recommend_next_step_from_actual_state
   states:
     idea_analysis:
-      next: [architecture]
+      next:
+      - architecture
     architecture:
-      next: [planning]
+      next:
+      - planning
     planning:
-      next: [implementation]
+      next:
+      - implementation
     implementation:
-      next: [validation]
+      next:
+      - validation
     validation:
-      next: [implementation, packaging]
+      next:
+      - implementation
+      - packaging
     packaging:
-      next: [release]
+      next:
+      - release
     release:
-      next: [maintenance]
+      next:
+      - maintenance
     maintenance:
-      next: [implementation, validation]
+      next:
+      - implementation
+      - validation
     blocked:
       control_state: true
     paused:
       control_state: true
-
-# Engine is a portable fallback; active runtime ZIPs retain their Skill scripts.
 engine:
   enabled: true
   resources:
-    - scripts/lib
-    - templates/repository-analysis.md.tpl
-    - templates/repository-fix-plan.md.tpl
-    - templates/repository-final-report.md.tpl
-    - schemas
+  - scripts/lib
+  - templates/repository-analysis.md.tpl
+  - templates/repository-fix-plan.md.tpl
+  - templates/repository-final-report.md.tpl
+  - schemas
   selftest: scripts/engine_selftest.py
   release_repository: erland/gpt-repository-fixer
   python_dependencies: []
   required_files:
-    - scripts/lib/analysis_report.py
-    - scripts/lib/fix_plan.py
-    - scripts/lib/final_report.py
-    - templates/repository-analysis.md.tpl
-    - templates/repository-fix-plan.md.tpl
-    - templates/repository-final-report.md.tpl
-
+  - scripts/lib/analysis_report.py
+  - scripts/lib/fix_plan.py
+  - scripts/lib/final_report.py
+  - templates/repository-analysis.md.tpl
+  - templates/repository-fix-plan.md.tpl
+  - templates/repository-final-report.md.tpl
 build:
   deterministic: true
   create_manifest: true
@@ -374,55 +400,68 @@ build:
   build_claude_skills_zip: true
   build_opencode_zip: true
   build_plugin_zip: true
-
+  build_claude_plugin_zip: true
 build_system:
-  targets: [project, chat, plugin, claude_project, claude_skills, opencode]
+  targets:
+  - project
+  - chat
+  - plugin
+  - claude_project
+  - claude_skills
+  - opencode
+  - claude_plugin
   runtime_targets:
     chat:
       runtime_id: chatgpt_chat
       runtime_key: chat_zip
       builder: chat
       artifact_type: chat_zip
-      filename_pattern: <project-id>-chat-v<version>.zip
+      filename_pattern: <project-id>-chat-<version>.zip
     opencode:
       runtime_id: opencode
       runtime_key: opencode
       builder: opencode
       artifact_type: opencode_zip
-      filename_pattern: <project-id>-opencode-v<version>.zip
+      filename_pattern: <project-id>-opencode-<version>.zip
     plugin:
       runtime_id: openai_plugin
       runtime_key: plugin
       builder: plugin
       artifact_type: plugin_zip
-      filename_pattern: <project-id>-plugin-v<version>.zip
+      filename_pattern: <project-id>-plugin-<version>.zip
     claude_project:
       runtime_id: claude_project
       runtime_key: claude
       builder: claude
       artifact_type: claude_project_zip
-      filename_pattern: <project-id>-claude-project-v<version>.zip
+      filename_pattern: <project-id>-claude-project-<version>.zip
     claude_skills:
       runtime_id: claude_skills
       runtime_key: claude
       builder: claude_skills
       artifact_type: claude_skills_zip
-      filename_pattern: <project-id>-claude-skills-v<version>.zip
-
+      filename_pattern: <project-id>-claude-skills-<version>.zip
+    claude_plugin:
+      builder: claude_plugin
+      runtime_key: claude_plugin
+      runtime_id: claude_plugin
+      artifact_type: claude_plugin_zip
+      filename_pattern: <project-id>-claude-plugin-<version>.zip
+  runtime_target_contract: 2
 runtime_parity:
   registered_runtimes:
-    - chatgpt_chat
-    - openai_plugin
-    - claude_project
-    - claude_skills
-    - opencode
+  - chatgpt_chat
+  - openai_plugin
+  - claude_project
+  - claude_skills
+  - opencode
+  - claude_plugin
   compared_categories:
-    - behavior
-    - capability
-    - artifact
-    - workspace_state
-    - tool
-
+  - behavior
+  - capability
+  - artifact
+  - workspace_state
+  - tool
 development:
   plan: docs/development-plan.md
   status: project-status.yaml

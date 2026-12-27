@@ -22,6 +22,7 @@ PREFIXES = {
     "chat": "assistant/skills/",
     "plugin": "skills/",
     "claude_skills": "skills/",
+    "claude_plugin": "skills/",
     "opencode": ".opencode/skills/",
 }
 
@@ -54,10 +55,11 @@ def verify(root: Path) -> dict:
     else:
         # Release builds do not produce a migration report; inspect final ZIPs.
         patterns = {
-            "chat": "repository-fixer-chat-v*.zip",
-            "plugin": "repository-fixer-plugin-v*.zip",
-            "claude_skills": "repository-fixer-claude-skills-v*.zip",
-            "opencode": "repository-fixer-opencode-v*.zip",
+            "chat": "repository-fixer-chat-*.zip",
+            "plugin": "repository-fixer-plugin-*.zip",
+            "claude_skills": "repository-fixer-claude-skills-*.zip",
+            "claude_plugin": "repository-fixer-claude-plugin-*.zip",
+            "opencode": "repository-fixer-opencode-*.zip",
         }
         archives = {}
         for target, pattern in patterns.items():

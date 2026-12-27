@@ -24,7 +24,7 @@ def verify(root: Path) -> dict:
         rel = path.relative_to(root).as_posix()
         if rel not in declared:
             errors.append(f"Canonical Knowledge has no Skill owner: {rel}")
-    for target in ("plugin", "claude_skills"):
+    for target in ("plugin", "claude_skills", "claude_plugin"):
         archive = distributions.get(target)
         if not archive:
             errors.append(f"{target}: missing distribution")

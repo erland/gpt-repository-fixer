@@ -19,7 +19,7 @@ def _fixture(tmp_path):
         filename = f"{target}.zip"
         with zipfile.ZipFile(dist / filename, "w") as z:
             z.writestr("README.md", common)
-            if target in ("plugin", "claude_skills"):
+            if target in ("plugin", "claude_skills", "claude_plugin"):
                 for skill in parity.SKILLS:
                     z.writestr(f"skills/{skill}/SKILL.md", f"# {skill}\n{common}")
         rows.append({"target": target, "archive": filename})
@@ -28,7 +28,7 @@ def _fixture(tmp_path):
     return dist
 
 
-def test_complete_five_runtime_package_set_passes(tmp_path):
+def test_complete_six_runtime_package_set_passes(tmp_path):
     _fixture(tmp_path)
     assert parity.check(tmp_path) is False
     assert json.loads((tmp_path / "CANONICAL-PARITY-REPORT.json").read_text())["result"] == "pass"
@@ -56,12 +56,12 @@ def test_missing_plugin_skill_is_detected(tmp_path):
     assert any("plugin: missing skills/repository-verification/SKILL.md" in issue for issue in report["issues"])
 
 
-def test_missing_fifth_distribution_is_detected(tmp_path):
+def test_missing_sixth_distribution_is_detected(tmp_path):
     _fixture(tmp_path)
     report_file = tmp_path / "MIGRATION-BUILD-REPORT.json"
     report = json.loads(report_file.read_text())
     report["distributions"] = [d for d in report["distributions"] if d["target"] != "opencode"]
     report_file.write_text(json.dumps(report))
     assert parity.check(tmp_path) is True
-    assert any("Expected exactly five targets" in issue for issue in
+    assert any("Expected exactly six targets" in issue for issue in
                json.loads((tmp_path / "CANONICAL-PARITY-REPORT.json").read_text())["issues"])

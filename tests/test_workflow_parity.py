@@ -14,7 +14,7 @@ def test_ci_and_release_use_same_pinned_canonical_engine():
     ci = _text(".github/workflows/ci.yml")
     release = _text(".github/workflows/release.yml")
     for text in (ci, release):
-        assert "gpt-byggaren-engine-1.6.33.zip" in text
+        assert "gpt-byggaren-engine-1.7.1.zip" in text
         assert "scripts/install_distribution_engine.py" in text
         assert "scripts/build_distributions.py" in text
         assert "scripts/validate_distributions.py" in text

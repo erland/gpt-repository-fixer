@@ -2,13 +2,11 @@
 
 Repository Fixer är ett GPT-projekt som analyserar ett källkodsrepository, identifierar dokumentations- och repository-hygienproblem och producerar en evidensbaserad rapport samt en stegvis åtgärdsplan.
 
-Version **1.0.0** är den första stabila releasen. Aktiv canonical source är `canonical/core.md` och `canonical/skills/`; äldre material i `src/` bevaras för spårbarhet. Genererade distributioner ligger under `build/` och `dist/` och ingår inte i canonical source.
+Senaste registrerade GitHub-release är **1.4.1**. Kandidatversion **1.5.0** migrerar byggkedjan till GPT Byggaren Engine **1.7.1**; domänbeteende och tre canonical Skills bevaras. Projektet har sex aktiva distributionsmål: Chat, OpenAI Plugin, Claude Projects, Claude Skills, Claude Plugin och OpenCode. Custom GPT är historisk och inaktiverad.
 
 ## Projektstatus
 
-**Domänversion 1.0.0** är fortsatt den senast dokumenterade stabila versionen. Migrering till **GPT Byggaren Engine 1.6.33** är tekniskt aktiverad på PR #7, men **inte mergad eller releasad**. `gpt-project.yaml` använder `modular_skills` med gemensam `canonical/core.md` och tre Skills: repository-analysis, repository-remediation och repository-verification. Canonical 1.6.33 används versionsbundet för aktiv CI- och releasebyggning av **Chat, Plugin, Claude Projects, Claude Skills och OpenCode**. Historisk Custom GPT är inaktiverad.
-
-CI bygger och validerar fem aktiva distributioner med den versionslåsta motorn. Samtliga 12 dokumenterade legacy-regressionspunkter har nu motsvarande automatiska kontroller. Detta verifierar paketering och deterministisk domänlogik, inte externa värdmiljöers verktygsbehörigheter eller full hostparitet. Migreringen är fortfarande ommergad och ingen ny release har provkörts.
+Lokalt verifierad migrationskandidat. Claude Plugin innehåller `/repository-fixer:start` som routar till rätt Skill. Python, separat skrivbart/persistent workspace och hostens faktiska GitHub-behörigheter avgör full funktion; hostparitet och CI/release från ny tagg har inte verifierats.
 
 ## Viktiga filer
 
@@ -56,18 +54,18 @@ CI bygger och validerar fem aktiva distributioner med den versionslåsta motorn.
 - `scripts/lib/final_report.py` – jämförelse- och renderingslogik för slutverifiering
 - `scripts/verify_canonical_chat_artifacts.py` och `scripts/verify_canonical_chat_resume.py` – aktuella tester av paketerad Chat-kod; äldre `validate_chat_runtime.py` bevaras för spårbarhet
 - `scripts/verify_canonical_instruction_sections.py` och `scripts/verify_canonical_resource_parity.py` – aktiv instruktions- och resurspålitlighet; äldre Custom GPT-validator är historisk
-- `scripts/verify_canonical_delivery.py` – aktiv kontroll av exakt sex ZIP-artefakter och checksummor; äldre `validate_release_readiness.py` är historisk
+- `scripts/verify_canonical_delivery.py` – aktiv kontroll av exakt åtta ZIP-artefakter (sex runtimes, projekt och Engine) och checksummor; äldre `validate_release_readiness.py` är historisk
 
 ## Lokal validering
 
-Den aktiva distributionsbyggaren kommer från **GPT Byggaren Engine 1.6.33** och installeras från dess versionslåsta release. Äldre `scripts/build_distributions.py` och `scripts/validate_release_readiness.py` i en ren checkout är historiska implementationer och ska inte användas som bevis för den nya byggkedjan.
+Den aktiva distributionsbyggaren kommer från **GPT Byggaren Engine 1.7.1** och installeras från dess versionslåsta release. `scripts/build_distributions.py` och `scripts/validate_distributions.py` är installerade original; `scripts/validate_release_readiness.py` är historisk.
 
 Kör domäntester och projektspecifika kontroller direkt:
 
 ```bash
 python -m pip install pyyaml jsonschema pytest
 python -m pytest -q -p no:cacheprovider
-python scripts/lint_gpt_project.py --project-root .
+python /tmp/gpt-builder-engine/scripts/lint_gpt_project.py --project-root .  # efter uppackning av originalmotorn
 python scripts/project_hygiene.py --project-root . --mode final
 ```
 

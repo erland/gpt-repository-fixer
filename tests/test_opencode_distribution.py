@@ -32,9 +32,10 @@ def test_opencode_runtime_contract_and_skill(tmp_path):
     assert contract["adapter"]["mode"] == "opencode_workspace"
     assert contract["workspace_state"]["state"]["authority"] == "workspace_file"
 
-    skill = out / ".opencode" / "skills" / "repository-fixer" / "SKILL.md"
-    assert skill.exists()
-    assert "Analys" in skill.read_text(encoding="utf-8")
+    for sid in ("repository-analysis", "repository-remediation", "repository-verification"):
+        skill = out / ".opencode" / "skills" / sid / "SKILL.md"
+        assert skill.exists()
+        assert f"name: {sid}" in skill.read_text(encoding="utf-8")
 
     agents = (out / "AGENTS.md").read_text(encoding="utf-8")
     assert "Repository Fixer" in agents

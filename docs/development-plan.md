@@ -792,3 +792,8 @@ Detta är en separat migrationsaktivitet, inte en ny domänrelease.
   release från den migrerade projektversionen.
 
 Migrationsplan och aktiveringsgate: `docs/migration-gpt-builder-1.6.33-activation-gate.md`.
+
+
+## Migrering till GPT Byggaren 1.7.1 – kandidat 1.5.0
+
+Inventering, profilnormalisering, originalmotor, sex distributioner, dokumentationshygien och lokal slutverifiering genomförs. Domänlogik och tre canonical Skills bevaras. Ny Claude Plugin-startskill och separat Engine. CI/release låses till 1.7.1; faktisk hostparitet och ny GitHub-release återstår. Se `migration-gpt-builder-1.7.1.md`.
